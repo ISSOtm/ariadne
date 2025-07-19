@@ -994,10 +994,10 @@ impl LineLabel<'_> {
     }
 }
 
-fn fetch_source<'a, Id: ?Sized, C: Cache<Id>>(
-    cache: &'a mut C,
-    src_id: &Id,
-) -> Option<(&'a Source<C::Storage>, String)> {
+fn fetch_source<'ret, 'cache: 'ret, 'id: 'ret, Id: ?Sized, C: Cache<Id>>(
+    cache: &'cache mut C,
+    src_id: &'id Id,
+) -> Option<(&'ret Source<C::Storage>, String)> {
     let src_name = display_name(cache, src_id);
     match cache.fetch(src_id) {
         Ok(src) => Some((src, src_name)),
@@ -1011,8 +1011,7 @@ fn fetch_source<'a, Id: ?Sized, C: Cache<Id>>(
 fn display_name<Id: ?Sized, C: Cache<Id>>(cache: &C, src_id: &Id) -> String {
     cache
         .display(src_id)
-        .map(|d| d.to_string())
-        .unwrap_or_else(|| "<unknown>".to_string())
+        .map_or_else(|| "<unknown>".into(), |d| d.to_string())
 }
 
 fn max_line_num<S: Span>(groups: &[SourceGroup<'_, S>]) -> Option<usize> {

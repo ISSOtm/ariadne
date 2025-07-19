@@ -1,7 +1,5 @@
 #![doc = include_str!("../README.md")]
 #![deny(missing_docs)]
-// Silly diagnostic anyway
-#![allow(clippy::unnecessary_map_or)]
 
 mod config;
 mod display;

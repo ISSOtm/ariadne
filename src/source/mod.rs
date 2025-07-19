@@ -2,7 +2,6 @@ use super::*;
 #[cfg(test)]
 mod tests;
 
-use std::io::Error;
 use std::{
     collections::{hash_map::Entry, HashMap},
     fs,
@@ -17,34 +16,74 @@ pub trait Cache<Id: ?Sized> {
     /// contiguous. A primary use case for this is to use a reference-counted string instead of
     /// copying the whole contents into a [`Source`].
     type Storage: AsRef<str>;
+    /// Errors that can be returned by [`Self::fetch()`].
+    type FetchErr<'cache>: fmt::Debug
+    where
+        Id: 'cache,
+        Self: 'cache;
+    /// Human-readable version of `Id`, returned by [`Self::display()`]
+    type IdDisplay<'id>: ToString
+    where
+        Id: 'id,
+        Self: 'id;
 
     /// Fetch the [`Source`] identified by the given ID, if possible.
-    fn fetch(&mut self, id: &Id) -> Result<&Source<Self::Storage>, impl fmt::Debug>;
+    // TODO: Don't box
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<Self::Storage>, Self::FetchErr<'ret>>;
 
     /// Display the given ID. as a single inline value.
     ///
     /// This function may make use of attributes from the [`Fmt`] trait.
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a>;
+    fn display<'id>(&self, id: &'id Id) -> Option<Self::IdDisplay<'id>>;
 }
 
 impl<C: Cache<Id>, Id: ?Sized> Cache<Id> for &mut C {
     type Storage = C::Storage;
+    type FetchErr<'cache>
+        = C::FetchErr<'cache>
+    where
+        Id: 'cache,
+        Self: 'cache;
+    type IdDisplay<'id>
+        = C::IdDisplay<'id>
+    where
+        Id: 'id,
+        Self: 'id;
 
-    fn fetch(&mut self, id: &Id) -> Result<&Source<Self::Storage>, impl fmt::Debug> {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<Self::Storage>, C::FetchErr<'ret>> {
         C::fetch(self, id)
     }
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a> {
+    fn display<'id>(&self, id: &'id Id) -> Option<C::IdDisplay<'id>> {
         C::display(self, id)
     }
 }
 
 impl<C: Cache<Id>, Id: ?Sized> Cache<Id> for Box<C> {
     type Storage = C::Storage;
+    type FetchErr<'cache>
+        = C::FetchErr<'cache>
+    where
+        Id: 'cache,
+        Self: 'cache;
+    type IdDisplay<'id>
+        = C::IdDisplay<'id>
+    where
+        Id: 'id,
+        Self: 'id;
 
-    fn fetch(&mut self, id: &Id) -> Result<&Source<Self::Storage>, impl fmt::Debug> {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<Self::Storage>, C::FetchErr<'ret>> {
         C::fetch(self, id)
     }
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a> {
+    fn display<'id>(&self, id: &'id Id) -> Option<C::IdDisplay<'id>> {
         C::display(self, id)
     }
 }
@@ -288,53 +327,101 @@ pub struct Location {
 
 impl<I: AsRef<str>> Cache<()> for Source<I> {
     type Storage = I;
+    type FetchErr<'cache>
+        = std::convert::Infallible
+    where
+        Self: 'cache;
+    type IdDisplay<'id>
+        = std::convert::Infallible
+    where
+        Self: 'id;
 
-    fn fetch(&mut self, _: &()) -> Result<&Source<I>, impl fmt::Debug> {
-        Ok::<_, ()>(self)
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        _: &'id (),
+    ) -> Result<&'cache Source<I>, std::convert::Infallible> {
+        Ok(self)
     }
-    fn display<'a>(&self, _: &'a ()) -> Option<impl fmt::Display + 'a> {
-        None::<&str>
+    fn display(&self, _: &()) -> Option<std::convert::Infallible> {
+        None
     }
 }
 
 impl<I: AsRef<str>> Cache<()> for &'_ Source<I> {
     type Storage = I;
+    type FetchErr<'cache>
+        = std::convert::Infallible
+    where
+        Self: 'cache;
+    type IdDisplay<'id>
+        = std::convert::Infallible
+    where
+        Self: 'id;
 
-    fn fetch(&mut self, _: &()) -> Result<&Source<I>, impl fmt::Debug> {
-        Ok::<_, ()>(*self)
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        _: &'id (),
+    ) -> Result<&'cache Source<I>, std::convert::Infallible> {
+        Ok(self)
     }
-    fn display<'a>(&self, _: &'a ()) -> Option<impl fmt::Display + 'a> {
-        None::<u8>
+    fn display(&self, _: &()) -> Option<std::convert::Infallible> {
+        None
     }
 }
 
 impl<I: AsRef<str>, Id: fmt::Display + Eq> Cache<Id> for (Id, Source<I>) {
     type Storage = I;
+    type FetchErr<'cache>
+        = String
+    where
+        Self: 'cache,
+        Id: 'cache;
+    type IdDisplay<'id>
+        = &'id Id
+    where
+        Self: 'id,
+        Id: 'id;
 
-    fn fetch(&mut self, id: &Id) -> Result<&Source<I>, impl fmt::Debug> {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<I>, String> {
         if id == &self.0 {
             Ok(&self.1)
         } else {
-            Err(Box::new(format!("Failed to fetch source '{id}'")))
+            Err(format!("Failed to fetch source '{id}'"))
         }
     }
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a> {
-        Some(Box::new(id))
+    fn display<'id>(&self, id: &'id Id) -> Option<&'id Id> {
+        Some(id)
     }
 }
 
 impl<I: AsRef<str>, Id: fmt::Display + Eq> Cache<Id> for (Id, &'_ Source<I>) {
     type Storage = I;
+    type FetchErr<'cache>
+        = String
+    where
+        Self: 'cache,
+        Id: 'cache;
+    type IdDisplay<'id>
+        = &'id Id
+    where
+        Self: 'id,
+        Id: 'id;
 
-    fn fetch(&mut self, id: &Id) -> Result<&Source<I>, impl fmt::Debug> {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<I>, String> {
         if id == &self.0 {
             Ok(self.1)
         } else {
-            Err(Box::new(format!("Failed to fetch source '{id}'")))
+            Err(format!("Failed to fetch source '{id}'"))
         }
     }
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a> {
-        Some(Box::new(id))
+    fn display<'id>(&self, id: &'id Id) -> Option<&'id Id> {
+        Some(id)
     }
 }
 
@@ -347,26 +434,42 @@ pub struct FileCache {
 // this is here for backwards compatibility
 impl Cache<Path> for FileCache {
     type Storage = String;
+    type FetchErr<'cache> = std::io::Error;
+    type IdDisplay<'id> = std::path::Display<'id>;
 
-    fn fetch(&mut self, path: &Path) -> Result<&Source, impl fmt::Debug> {
-        Ok::<_, Error>(match self.files.entry(path.to_path_buf()) {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        path: &'id Path,
+    ) -> Result<&'ret Source, std::io::Error> {
+        Ok(match self.files.entry(path.to_path_buf()) {
             // TODO: Don't allocate here
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => entry.insert(Source::from(fs::read_to_string(path)?)),
         })
     }
-    fn display<'a>(&self, path: &'a Path) -> Option<impl fmt::Display + 'a> {
-        Some(Box::new(path.display()))
+    fn display<'id>(&self, path: &'id Path) -> Option<std::path::Display<'id>> {
+        Some(path.display())
     }
 }
 
-impl Cache<&Path> for FileCache {
+impl<'path> Cache<&'path Path> for FileCache {
     type Storage = String;
+    type FetchErr<'cache>
+        = std::io::Error
+    where
+        'path: 'cache;
+    type IdDisplay<'id>
+        = std::path::Display<'id>
+    where
+        'path: 'id;
 
-    fn fetch(&mut self, path: &&Path) -> Result<&Source, impl fmt::Debug> {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        path: &'id &Path,
+    ) -> Result<&'ret Source, std::io::Error> {
         Cache::<Path>::fetch(self, *path)
     }
-    fn display<'a>(&self, path: &'a &Path) -> Option<impl fmt::Display + 'a> {
+    fn display<'id>(&self, path: &'id &Path) -> Option<std::path::Display<'id>> {
         Cache::<Path>::display(self, *path)
     }
 }
@@ -408,21 +511,34 @@ where
 
 impl<Id, F, I, E> Cache<Id> for FnCache<Id, F, I>
 where
-    Id: fmt::Display + Hash + PartialEq + Eq + Clone,
+    Id: fmt::Display + Hash + Eq + Clone,
     I: AsRef<str>,
     E: fmt::Debug,
     F: for<'a> FnMut(&'a Id) -> Result<I, E>,
 {
     type Storage = I;
+    type FetchErr<'cache>
+        = E
+    where
+        Self: 'cache,
+        Id: 'cache;
+    type IdDisplay<'id>
+        = &'id Id
+    where
+        Self: 'id,
+        Id: 'id;
 
-    fn fetch(&mut self, id: &Id) -> Result<&Source<I>, impl fmt::Debug> {
-        Ok::<_, E>(match self.sources.entry(id.clone()) {
+    fn fetch<'ret, 'cache: 'ret, 'id: 'ret>(
+        &'cache mut self,
+        id: &'id Id,
+    ) -> Result<&'ret Source<I>, E> {
+        Ok(match self.sources.entry(id.clone()) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => entry.insert(Source::from((self.get)(id)?)),
         })
     }
-    fn display<'a>(&self, id: &'a Id) -> Option<impl fmt::Display + 'a> {
-        Some(Box::new(id))
+    fn display<'id>(&self, id: &'id Id) -> Option<&'id Id> {
+        Some(id)
     }
 }
 

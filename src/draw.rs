@@ -352,21 +352,21 @@ impl ColorGenerator {
     /// Create a new [`ColorGenerator`] with the given pre-chosen state.
     ///
     /// The minimum brightness can be used to control the colour brightness (0.0 - 1.0). The default is 0.5.
-    pub const fn from_state(state: [u16; 3], min_brightness: f32) -> Self {
+    pub fn from_state(state: [u16; 3], min_brightness: f32) -> Self {
         Self {
             state,
-            min_brightness: min_brightness.max(0.0).min(1.0),
+            min_brightness: min_brightness.clamp(0.0, 1.0),
         }
     }
 
     /// Create a new [`ColorGenerator`] with the default state.
-    pub const fn new() -> Self {
+    pub fn new() -> Self {
         Self::from_state([30000, 15000, 35000], 0.5)
     }
 
     /// Generate the next colour in the sequence.
     #[allow(clippy::should_implement_trait)]
-    pub const fn next(&mut self) -> Color {
+    pub fn next(&mut self) -> Color {
         // `for i in n..m` not supported in const fn, so workaround that
         let mut i = 0;
         while i < 3 {
@@ -394,12 +394,12 @@ mod tests {
 
     #[test]
     fn const_colors() {
-        const COLORS: [Color; 3] = {
+        let colors = {
             let mut gen = ColorGenerator::new();
             [gen.next(), gen.next(), gen.next()]
         };
-        assert_ne!(COLORS[0], COLORS[1]);
-        assert_ne!(COLORS[1], COLORS[2]);
-        assert_ne!(COLORS[2], COLORS[0]);
+        assert_ne!(colors[0], colors[1]);
+        assert_ne!(colors[1], colors[2]);
+        assert_ne!(colors[2], colors[0]);
     }
 }

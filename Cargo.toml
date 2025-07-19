@@ -13,6 +13,7 @@ exclude = [
 	"/misc",
 	"/misc/*",
 ]
+rust-version = "1.73"
 
 [features]
 auto-color = ["concolor", "concolor/auto"]
