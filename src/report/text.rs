@@ -145,5 +145,14 @@ mod tests {
                 Text::Text("baz"),
              ],
         );
+
+        assert_eq!(
+            Text::parse(&format!("foo {} baz", "bar".style("s1"))),
+            vec![
+                Text::Text("foo "),
+                Text::Tagged("s1", vec![Text::Text("bar")]),
+                Text::Text(" baz"),
+            ],
+        )
     }
 }
