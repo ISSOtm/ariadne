@@ -13,7 +13,7 @@ mod span;
 pub use crate::label::*;
 pub use crate::report::builder::*;
 pub use crate::report::style::*;
-pub use crate::report::{Report, ReportKind};
+pub use crate::report::{text::Styleable, Report, ReportKind};
 pub use crate::span::*;
 pub use crate::{
     draw::{ColorGenerator, Fmt},
@@ -21,7 +21,7 @@ pub use crate::{
 };
 pub use config::*;
 
-pub use yansi::Color;
+pub use yansi::{Color, Style};
 
 #[cfg(any(feature = "concolor", doc))]
 pub use crate::draw::StdoutFmt;

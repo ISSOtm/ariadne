@@ -1,10 +1,10 @@
 use unicode_width::UnicodeWidthChar;
-use yansi::Color;
+use yansi::{Color, Style};
 
 use crate::LabelAttach;
 
 /// A type used to configure a report
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
     pub(crate) cross_gap: bool,
     pub(crate) label_attach: LabelAttach,
@@ -20,6 +20,7 @@ pub struct Config {
     pub(crate) ansi_mode: AnsiMode,
     pub(crate) enumerate_notes: bool,
     pub(crate) enumerate_helps: bool,
+    pub(crate) styles: Vec<(String, Style)>,
 }
 
 impl Config {
@@ -128,6 +129,12 @@ impl Config {
         self
     }
 
+    /// Apply the given style to elements with the given style.
+    pub fn with_style(mut self, name: &str, style: Style) -> Self {
+        self.styles.push((name.to_string(), style));
+        self
+    }
+
     pub(crate) fn error_color(&self) -> Option<Color> {
         Some(Color::Red).filter(|_| self.color)
     }
@@ -166,6 +173,15 @@ impl Config {
         }
     }
 
+    pub(crate) fn get_style(&self, name: &str) -> Style {
+        self.styles
+            .iter()
+            .rev()
+            .find(|(n, _)| n == name)
+            .map(|(_, s)| *s)
+            .unwrap_or_default()
+    }
+
     /// Create a new, default config.
     pub const fn new() -> Self {
         Self {
@@ -183,6 +199,7 @@ impl Config {
             ansi_mode: AnsiMode::On,
             enumerate_notes: true,
             enumerate_helps: true,
+            styles: Vec::new(),
         }
     }
 }

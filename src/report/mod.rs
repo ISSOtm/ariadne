@@ -8,6 +8,7 @@ pub(crate) mod builder;
 pub(crate) mod style;
 #[cfg(test)]
 mod tests;
+pub(crate) mod text;
 pub(crate) mod write;
 /// A type representing a diagnostic that is ready to be written to output.
 #[must_use = "call `.print()` or `.eprint()` to print the report"]

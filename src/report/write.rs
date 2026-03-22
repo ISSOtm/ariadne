@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::fmt::Display;
+use std::fmt;
 use std::io;
 use std::ops::Range;
 
@@ -7,7 +7,9 @@ use crate::source::Location;
 use crate::{Config, IndexType, LabelDisplay, Source};
 
 use super::draw::{self, StreamAwareFmt, StreamType, WrappedWriter};
-use super::{Cache, CharSet, LabelAttach, Report, ReportStyle, Rept, Show, Span, Write};
+use super::{
+    text::Text, Cache, CharSet, LabelAttach, Report, ReportStyle, Rept, Show, Span, Write,
+};
 
 // A WARNING, FOR ALL YE WHO VENTURE IN HERE
 //
@@ -183,6 +185,10 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
         self.write_for_stream(cache, w, StreamType::Stdout)
     }
 
+    fn text(&self, s: &str) -> impl fmt::Display + '_ {
+        Text::display(&Text::parse(s), &self.config).to_string()
+    }
+
     /// Write this diagnostic to an implementor of [`Write`], assuming that the output is ultimately going to be printed
     /// to the given output stream (`stdout` or `stderr`).
     fn write_for_stream<C: Cache<S::SourceId>, W: Write>(
@@ -204,7 +210,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
             w,
             "{}: {}",
             (&self.kind).fg(kind_color, s),
-            Show(self.msg.as_ref())
+            Show(self.msg.as_ref().map(|s| self.text(s))),
         )?;
 
         let groups = self.get_source_groups(&mut cache);
@@ -711,6 +717,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         .enumerate()
                     {
                         let color = if let Some(highlight) = get_highlight(col) {
+                            assert!(highlight.display_info.style.is_none());
                             highlight.display_info.color
                         } else {
                             self.config.unimportant_color()
@@ -857,7 +864,18 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         }
                     }
                     if line_label.draw_msg {
-                        write!(w, " {}", Show(line_label.label.display_info.msg.as_ref()))?;
+                        write!(
+                            w,
+                            " {}",
+                            Show(
+                                line_label
+                                    .label
+                                    .display_info
+                                    .msg
+                                    .as_ref()
+                                    .map(|s| self.text(s))
+                            )
+                        )?;
                     }
                     writeln!(w)?;
                 }
@@ -983,8 +1001,8 @@ fn nb_digits(value: usize) -> usize {
 #[derive(Debug, Clone)]
 struct Loc<'src, I: AsRef<str>>(&'src Source<I>, String, Option<Location>);
 
-impl<I: AsRef<str>> Display for Loc<'_, I> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<I: AsRef<str>> fmt::Display for Loc<'_, I> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.2.as_ref() {
             Some(location) => write!(
                 f,

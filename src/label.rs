@@ -9,6 +9,7 @@ use crate::Span;
 pub(crate) struct LabelDisplay {
     pub msg: Option<String>,
     pub color: Option<Color>,
+    pub style: Option<String>,
     pub order: i32,
     pub priority: i32,
 }
@@ -35,6 +36,7 @@ impl<S: Span> Label<S> {
             display_info: LabelDisplay {
                 msg: None,
                 color: None,
+                style: None,
                 order: 0,
                 priority: 0,
             },
@@ -50,6 +52,12 @@ impl<S: Span> Label<S> {
     /// Give this label a highlight colour.
     pub fn with_color(mut self, color: Color) -> Self {
         self.display_info.color = Some(color);
+        self
+    }
+
+    /// Apply the given style to this label's arrow.
+    pub fn with_style(mut self, style: &str) -> Self {
+        self.display_info.style = Some(style.to_string());
         self
     }
 
