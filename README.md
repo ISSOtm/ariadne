@@ -9,9 +9,9 @@ A fancy compiler diagnostics crate.
 
 ## Example
 
-<a href = "examples/multiline.rs">
-<img src="misc/example.png" alt="Ariadne supports arbitrary multi-line spans" margin-left=auto margin-right=auto display=block/>
-</a>
+<p align="center">
+<img src="misc/example.svg" alt="Ariadne supports arbitrary multi-line spans" width=75%/>
+</p>
 
 ```rust
 use ariadne::{Color, ColorGenerator, Fmt, Label, Report, ReportKind, Source};
