@@ -94,13 +94,13 @@ impl fmt::Display for ReportKind {
 }
 
 impl ReportStyle for ReportKind {
-    fn get_color(&self, config: &Config) -> Option<Color> {
+    fn get_style(&self, config: &Config) -> Option<Style> {
         #[allow(deprecated)]
         match self {
-            ReportKind::Error => config.error_color(),
-            ReportKind::Warning => config.warning_color(),
-            ReportKind::Advice => config.advice_color(),
-            ReportKind::Custom(_, color) => Some(*color).filter(|_| config.color),
+            ReportKind::Error => config.error_style(),
+            ReportKind::Warning => config.warning_style(),
+            ReportKind::Advice => config.advice_style(),
+            ReportKind::Custom(_, color) => Some((*color).into()).filter(|_| config.color),
         }
     }
 }

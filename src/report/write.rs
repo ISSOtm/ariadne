@@ -205,11 +205,11 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
 
         // --- Header ---
 
-        let kind_color = self.kind.get_color(&self.config);
+        let kind_style = self.kind.get_style(&self.config);
         writeln!(
             w,
             "{}: {}",
-            (&self.kind).fg(kind_color, s),
+            (&self.kind).style(kind_style, s),
             Show(self.msg.as_ref().map(|s| self.text(s))),
         )?;
 
@@ -218,7 +218,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
         // Line number maximum width
         let line_num_width = max_line_num(&groups).unwrap_or(0);
 
-        let margin_char = |c: char| c.fg(self.config.margin_color(), s);
+        let margin_char = |c: char| c.style(self.config.margin_style(), s);
 
         let write_margin = |w: &mut WrappedWriter<W>, idx, is_src_line, is_ellipsis: bool| {
             if groups.is_empty() {
@@ -226,14 +226,14 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
             } else {
                 let line_num_margin = if is_src_line && !is_ellipsis {
                     format!("{:line_num_width$} {}", idx + 1, draw.vbar)
-                        .fg(self.config.margin_color(), s)
+                        .style(self.config.margin_style(), s)
                 } else {
                     format!(
                         "{}{}",
                         Rept(' ', line_num_width + 1),
                         draw.vbar(is_ellipsis)
                     )
-                    .fg(self.config.skipped_margin_color(), s)
+                    .style(self.config.skipped_margin_style(), s)
                 };
 
                 write!(w, " {line_num_margin} ")
@@ -304,7 +304,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
             writeln!(
                 w,
                 "{}{}{}{} {location} {}",
-                Rept(' ', line_num_width + 2).fg(self.config.margin_color(), s),
+                Rept(' ', line_num_width + 2).style(self.config.margin_style(), s),
                 margin_char(corner_char),
                 margin_char(draw.hbar),
                 margin_char(draw.lbox),
@@ -491,8 +491,8 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                     };
 
                     let arrow_char = |opt: Option<(char, &LabelInfo<'_>)>| match opt {
-                        Some((c, label)) => c.fg(label.display_info.color, s),
-                        None => ' '.fg(None, s),
+                        Some((c, label)) => c.style(label.display_info.get_style(&self.config), s),
+                        None => ' '.style(None, s),
                     };
                     write!(w, "{}", arrow_char(a))?;
                     if !self.config.compact {
@@ -716,19 +716,18 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         .chars()
                         .enumerate()
                     {
-                        let color = if let Some(highlight) = get_highlight(col) {
-                            assert!(highlight.display_info.style.is_none());
-                            highlight.display_info.color
+                        let style = if let Some(highlight) = get_highlight(col) {
+                            highlight.display_info.get_style(&self.config)
                         } else {
-                            self.config.unimportant_color()
+                            self.config.unimportant_style().into()
                         };
                         let (c, width) = self.config.char_width(c, col);
                         if c.is_whitespace() {
                             for _ in 0..width {
-                                write!(w, "{}", c.fg(color, s))?;
+                                write!(w, "{}", c.style(style, s))?;
                             }
                         } else {
-                            write!(w, "{}", c.fg(color, s))?;
+                            write!(w, "{}", c.style(style, s))?;
                         };
                     }
                 }
@@ -778,13 +777,19 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                                     [draw.vbar, ' ']
                                 };
                                 [
-                                    c.fg(vbar_ll.label.display_info.color, s),
-                                    tail.fg(vbar_ll.label.display_info.color, s),
+                                    c.style(vbar_ll.label.display_info.get_style(&self.config), s),
+                                    tail.style(
+                                        vbar_ll.label.display_info.get_style(&self.config),
+                                        s,
+                                    ),
                                 ]
                             } else if let Some(underline_ll) = underline {
-                                [draw.underline.fg(underline_ll.label.display_info.color, s); 2]
+                                [draw.underline.style(
+                                    underline_ll.label.display_info.get_style(&self.config),
+                                    s,
+                                ); 2]
                             } else {
-                                [' '.fg(None, s); 2]
+                                [' '.style(None, s); 2]
                             };
 
                             for i in 0..width {
@@ -833,27 +838,44 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                                 } else {
                                     draw.lbot
                                 }
-                                .fg(line_label.label.display_info.color, s),
-                                draw.hbar.fg(line_label.label.display_info.color, s),
+                                .style(line_label.label.display_info.get_style(&self.config), s),
+                                draw.hbar.style(
+                                    line_label.label.display_info.get_style(&self.config),
+                                    s,
+                                ),
                             ]
                         } else if let Some(vbar_ll) = get_vbar(col, row).filter(|_| {
                             col != line_label.col || line_label.label.display_info.msg.is_some()
                         }) {
                             if !self.config.cross_gap && is_hbar {
                                 [
-                                    draw.xbar.fg(vbar_ll.label.display_info.color, s),
-                                    ' '.fg(line_label.label.display_info.color, s),
+                                    draw.xbar.style(
+                                        vbar_ll.label.display_info.get_style(&self.config),
+                                        s,
+                                    ),
+                                    ' '.style(
+                                        line_label.label.display_info.get_style(&self.config),
+                                        s,
+                                    ),
                                 ]
                             } else {
                                 [
-                                    draw.vbar.fg(vbar_ll.label.display_info.color, s),
-                                    ' '.fg(line_label.label.display_info.color, s),
+                                    draw.vbar.style(
+                                        vbar_ll.label.display_info.get_style(&self.config),
+                                        s,
+                                    ),
+                                    ' '.style(
+                                        line_label.label.display_info.get_style(&self.config),
+                                        s,
+                                    ),
                                 ]
                             }
                         } else if is_hbar {
-                            [draw.hbar.fg(line_label.label.display_info.color, s); 2]
+                            [draw.hbar
+                                .style(line_label.label.display_info.get_style(&self.config), s);
+                                2]
                         } else {
-                            [' '.fg(None, s); 2]
+                            [' '.style(None, s); 2]
                         };
 
                         if width > 0 {
@@ -899,7 +921,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                 writeln!(
                     w,
                     "{}: {line}",
-                    help_prefix.as_ref().fg(self.config.note_color(), s),
+                    help_prefix.as_ref().style(self.config.note_style(), s),
                 )?;
             }
             for line in lines {
@@ -925,7 +947,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                 writeln!(
                     w,
                     "{}: {line}",
-                    note_prefix.as_ref().fg(self.config.note_color(), s),
+                    note_prefix.as_ref().style(self.config.note_style(), s),
                 )?;
             }
             for line in lines {
@@ -941,7 +963,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                 w,
                 "{}",
                 format_args!("{}{}", Rept(draw.hbar, line_num_width + 2), draw.rbot)
-                    .fg(self.config.margin_color(), s),
+                    .style(self.config.margin_style(), s),
             )?;
         }
 

@@ -135,26 +135,36 @@ impl Config {
         self
     }
 
-    pub(crate) fn error_color(&self) -> Option<Color> {
-        Some(Color::Red).filter(|_| self.color)
+    pub(crate) fn error_style(&self) -> Option<Style> {
+        Some(Color::Red).filter(|_| self.color).map(Into::into)
     }
-    pub(crate) fn warning_color(&self) -> Option<Color> {
-        Some(Color::Yellow).filter(|_| self.color)
+    pub(crate) fn warning_style(&self) -> Option<Style> {
+        Some(Color::Yellow).filter(|_| self.color).map(Into::into)
     }
-    pub(crate) fn advice_color(&self) -> Option<Color> {
-        Some(Color::Fixed(147)).filter(|_| self.color)
+    pub(crate) fn advice_style(&self) -> Option<Style> {
+        Some(Color::Fixed(147))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn margin_color(&self) -> Option<Color> {
-        Some(Color::Fixed(246)).filter(|_| self.color)
+    pub(crate) fn margin_style(&self) -> Option<Style> {
+        Some(Color::Fixed(246))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn skipped_margin_color(&self) -> Option<Color> {
-        Some(Color::Fixed(240)).filter(|_| self.color)
+    pub(crate) fn skipped_margin_style(&self) -> Option<Style> {
+        Some(Color::Fixed(240))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn unimportant_color(&self) -> Option<Color> {
-        Some(Color::Fixed(249)).filter(|_| self.color)
+    pub(crate) fn unimportant_style(&self) -> Option<Style> {
+        Some(Color::Fixed(249))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn note_color(&self) -> Option<Color> {
-        Some(Color::Fixed(115)).filter(|_| self.color)
+    pub(crate) fn note_style(&self) -> Option<Style> {
+        Some(Color::Fixed(115))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
     pub(crate) fn filter_color(&self, color: Option<Color>) -> Option<Color> {
         color.filter(|_| self.color)
