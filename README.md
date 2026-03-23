@@ -9,9 +9,12 @@ A fancy compiler diagnostics crate.
 
 ## Example
 
-<a href = "https://github.com/zesterer/ariadne/blob/main/examples/multiline.rs">
-<img src="https://raw.githubusercontent.com/zesterer/ariadne/main/misc/example.png" alt="Ariadne supports arbitrary multi-line spans"/>
-</a>
+<p align="center">
+    <img src="https://codeberg.org/zesterer/ariadne/raw/branch/main/misc/example.svg" alt="Ariadne supports arbitrary multi-line spans" min-width=80em width=500em/>
+</p>
+
+<details>
+<summary>Source code</summary>
 
 ```rust
 use ariadne::{Color, ColorGenerator, Fmt, Label, Report, ReportKind, Source};
@@ -39,17 +42,9 @@ Report::build(ReportKind::Error, ("sample.tao", 12..12))
     .unwrap();
 ```
 
-See [`examples/`](https://github.com/zesterer/ariadne/tree/main/examples) for more examples.
+</details>
 
-## Usage
-
-For each error you wish to report:
--  Call `Report::build()` to create a `ReportBuilder`.
--  Assign whatever details are appropriate to the error using the various
-   methods, and then call the `finish` method to get a `Report`.
--  For each `Report`, call `print` or `eprint` to write the report
-   directly to `stdout` or `stderr`. Alternately, you can use
-   `write` to send the report to any other `Write` destination (such as a file).
+See [`examples/`](https://codeberg.org/zesterer/ariadne/src/branch/main/examples) for more examples.
 
 ## About
 
@@ -72,7 +67,12 @@ you're thinking of using `ariadne` to process your compiler's output, why not tr
 - A plethora of other options (tab width, label attach points, underlines, etc.)
 - Built-in ordering/overlap heuristics that come up with the best way to avoid overlapping & label crossover
 
+<details>
+<summary>
+
 ## Cargo Features
+
+</summary>
 
 - `"concolor"` enables integration with the [`concolor`](https://crates.io/crates/concolor) crate for global color output
   control across your application
@@ -81,18 +81,28 @@ you're thinking of using `ariadne` to process your compiler's output, why not tr
 `concolor`'s features should be defined by the top-level binary crate, but without any features enabled `concolor` does
 nothing. If `ariadne` is your only dependency using `concolor` then `"auto-color"` provides a convenience to enable
 `concolor`'s automatic color support detection, i.e. this:
+
 ```TOML
 [dependencies]
 ariadne = { version = "...", features = ["auto-color"] }
 ```
+
 is equivalent to this:
+
 ```TOML
 [dependencies]
 ariadne = { version = "...", features = ["concolor"] }
 concolor = { version = "...", features = ["auto"] }
 ```
 
+</details>
+
+<details>
+<summary>
+
 ## Planned Features
+
+</summary>
 
 - Improved layout planning & space usage
 - Non-ANSI terminal support
@@ -100,7 +110,14 @@ concolor = { version = "...", features = ["auto"] }
 - More color options
 - Better support for layout restrictions (maximum terminal width, for example)
 
+</details>
+
+<details>
+<summary>
+
 ## Stability
+
+</summary>
 
 The API (should) follow [semver](https://www.semver.org/). However, this does not apply to the layout of final error
 messages. Minor tweaks to the internal layout heuristics can often result in the exact format of error messages changing
@@ -109,7 +126,14 @@ is incorrect, or makes your diagnostics harder to read) then please open an issu
 
 Ariadne currently has a Minimum Supported Rust Version (MSRV) of `1.85.0`.
 
+</details>
+
+<details>
+<summary>
+
 ## Credit
+
+</summary>
 
 Thanks to:
 
@@ -118,7 +142,14 @@ Thanks to:
 
 - `@estebank` for showing innumerable people just how good compiler diagnostics can be through their work on Rust.
 
+</details>
+
+<details>
+<summary>
+
 ## Provenance
+
+</summary>
 
 This software is proudly and fondly written, maintained, used - and most crucially - **understood** by real human beings.
 While we can't personally attest to the provenance of every line of code ever contributed, the vast majority of the
@@ -127,6 +158,6 @@ codebase has certainly been developed without the aid of large language models a
 While the license may not guarantee warranty 'of any kind', you can at least use this software in the comforting knowledge
 that its veracity and coherence is vouched for by sentient intelligence with skin in the game and a reputation to uphold.
 
-## Contribution guidelines
+</details>
 
-See [`CONTRIBUTING.md`](CONTRIBUTING).
+## [Contribution guidelines](https://codeberg.org/zesterer/ariadne/raw/branch/main/CONTRIBUTING.md)
