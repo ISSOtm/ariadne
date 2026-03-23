@@ -10,7 +10,7 @@ A fancy compiler diagnostics crate.
 ## Example
 
 <p align="center">
-    <img src="https://codeberg.org/zesterer/ariadne/raw/branch/main/misc/example.svg" alt="Ariadne supports arbitrary multi-line spans" min-width=80em width=500em/>
+    <img src="https://codeberg.org/zesterer/ariadne/raw/branch/main/misc/example.svg" alt="Ariadne supports arbitrary multi-line spans" min-width=80em width=800ch/>
 </p>
 
 <details>
