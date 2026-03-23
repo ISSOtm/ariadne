@@ -10,7 +10,7 @@ A fancy compiler diagnostics crate.
 ## Example
 
 <a href = "examples/multiline.rs">
-<img src="misc/example.png" alt="Ariadne supports arbitrary multi-line spans"/>
+<img src="misc/example.png" alt="Ariadne supports arbitrary multi-line spans" margin-left=auto margin-right=auto display=block/>
 </a>
 
 ```rust
