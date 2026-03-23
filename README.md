@@ -9,8 +9,8 @@ A fancy compiler diagnostics crate.
 
 ## Example
 
-<a href = "https://github.com/zesterer/ariadne/blob/main/examples/multiline.rs">
-<img src="https://raw.githubusercontent.com/zesterer/ariadne/main/misc/example.png" alt="Ariadne supports arbitrary multi-line spans"/>
+<a href = "examples/multiline.rs">
+<img src="misc/example.png" alt="Ariadne supports arbitrary multi-line spans"/>
 </a>
 
 ```rust
