@@ -1,4 +1,4 @@
-use ariadne::{Color, ColorGenerator, Config, Fmt, Label, Report, ReportKind, Source, Styleable};
+use ariadne::{Color, ColorGenerator, Config, Label, Report, ReportKind, Source, Styleable};
 
 fn main() {
     let mut colors = ColorGenerator::new();

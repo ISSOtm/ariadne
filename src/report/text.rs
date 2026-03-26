@@ -4,7 +4,7 @@ use core::fmt;
 /// Allows styling of text-like things.
 pub trait Styleable: Sized {
     /// Mark the receiver as being of a particular named style.
-    fn style<'a>(self, name: &'a str) -> Styled<'a, Self> {
+    fn style(self, name: &str) -> Styled<'_, Self> {
         Styled { inner: self, name }
     }
 }
@@ -20,7 +20,7 @@ pub struct Styled<'a, T> {
 const TAG_START: char = '\x13';
 const TAG_END: char = '\x11';
 
-impl<'a, T: fmt::Display> fmt::Display for Styled<'a, T> {
+impl<T: fmt::Display> fmt::Display for Styled<'_, T> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         // In-line tags start with 0x13 and end up 0x11. Possible values within tags:
         // "@{<name>": start a new tag with <name>
@@ -67,9 +67,9 @@ impl<'a> Text<'a> {
                     match s.as_bytes().get(i) {
                         Some(c) if *c == TAG_END as u8 => {
                             let tag = &s[tag_start..i];
-                            if tag.starts_with("@{") {
+                            if let Some(name) = tag.strip_prefix("@{") {
                                 // Style opener
-                                open_tags.push((&tag[2..], Vec::new()));
+                                open_tags.push((name, Vec::new()));
                             } else if tag == "@}" {
                                 // Style closer
                                 let (tag, children) = open_tags.pop().unwrap();
@@ -101,7 +101,7 @@ impl<'a> Text<'a> {
     pub(crate) fn display<'b>(ts: &'b [Text<'b>], config: &'b Config) -> impl fmt::Display + 'b {
         struct Display<'a>(&'a [Text<'a>], &'a Config);
 
-        impl<'a> fmt::Display for Display<'a> {
+        impl fmt::Display for Display<'_> {
             fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
                 for t in self.0 {
                     match t {

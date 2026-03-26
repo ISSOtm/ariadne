@@ -719,7 +719,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         let style = if let Some(highlight) = get_highlight(col) {
                             highlight.display_info.get_style(&self.config)
                         } else {
-                            self.config.unimportant_style().into()
+                            self.config.unimportant_style()
                         };
                         let (c, width) = self.config.char_width(c, col);
                         if c.is_whitespace() {
