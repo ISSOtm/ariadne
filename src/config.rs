@@ -130,6 +130,7 @@ impl Config {
     }
 
     /// Apply the given style to elements with the given style.
+    #[cfg(feature = "unstable")]
     pub fn with_style(mut self, name: &str, style: Style) -> Self {
         self.styles.push((name.to_string(), style));
         self

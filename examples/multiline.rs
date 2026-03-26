@@ -1,49 +1,48 @@
-use ariadne::{Color, ColorGenerator, Config, Fmt, Label, Report, ReportKind, Source, Styleable};
+use ariadne::{Color, ColorGenerator, Fmt, Label, Report, ReportKind, Source};
 
 fn main() {
     let mut colors = ColorGenerator::new();
+
+    // Generate & choose some colours for each of our elements
+    let a = colors.next();
+    let b = colors.next();
+    let out = Color::Fixed(81);
+    let out2 = colors.next();
 
     Report::build(ReportKind::Error, ("sample.tao", 32..33))
         .with_message("Incompatible types".to_string())
         .with_label(
             Label::new(("sample.tao", 32..33))
-                .with_message(format!("This is of type {}", "Nat".style("a")))
-                .with_style("a"),
+                .with_message(format!("This is of type {}", "Nat".fg(a)))
+                .with_color(a),
         )
         .with_label(
             Label::new(("sample.tao", 52..55))
-                .with_message(format!("This is of type {}", "Str".style("b")))
-                .with_style("b"),
+                .with_message(format!("This is of type {}", "Str".fg(b)))
+                .with_color(b),
         )
         .with_label(
             Label::new(("sample.tao", 11..58))
                 .with_message(format!(
                     "The values are outputs of this {} expression",
-                    "match".style("out"),
+                    "match".fg(out),
                 ))
-                .with_style("out"),
+                .with_color(out),
         )
         .with_label(
             Label::new(("sample.tao", 0..58))
-                .with_message(format!("The {} has a problem", "definition".style("out2"),))
-                .with_style("out2"),
+                .with_message(format!("The {} has a problem", "definition".fg(out2),))
+                .with_color(out2),
         )
         .with_label(
             Label::new(("sample.tao", 60..86))
-                .with_message(format!("Usage of {} here", "definition".style("out2"),))
-                .with_style("out2"),
+                .with_message(format!("Usage of {} here", "definition".fg(out2),))
+                .with_color(out2),
         )
         .with_note(format!(
             "Outputs of {} expressions must coerce to the same type",
-            "match".style("out")
+            "match".fg(out)
         ))
-        .with_config(
-            Config::default()
-                .with_style("a", colors.next().into())
-                .with_style("b", colors.next().into())
-                .with_style("out", Color::Blue.into())
-                .with_style("out2", colors.next().into()),
-        )
         .finish()
         .print(("sample.tao", Source::from(include_str!("sample.tao"))))
         .unwrap();

@@ -13,7 +13,9 @@ mod span;
 pub use crate::label::*;
 pub use crate::report::builder::*;
 pub use crate::report::style::*;
-pub use crate::report::{text::Styleable, Report, ReportKind};
+#[cfg(feature = "unstable")]
+pub use crate::report::text::Styleable;
+pub use crate::report::{Report, ReportKind};
 pub use crate::span::*;
 pub use crate::{
     draw::{ColorGenerator, Fmt},
