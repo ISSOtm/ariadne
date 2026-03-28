@@ -131,6 +131,10 @@ impl Config {
     }
 
     /// Apply the given style to elements with the given style.
+    ///
+    /// # Panics
+    ///
+    /// This function will panic if a style with the name `name` has already been specified.
     #[cfg(feature = "unstable")]
     #[track_caller]
     pub fn with_style(mut self, name: &str, style: Style) -> Self {
