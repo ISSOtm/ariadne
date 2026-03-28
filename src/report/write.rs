@@ -610,7 +610,8 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         let should_show = multi_labels
                             .iter()
                             .filter(|label| label.char_span.contains(&line.span().start()))
-                            .all(|label| match label.display_info.show_lines {
+                            // Only one label on the line needs to require this line to be shown
+                            .any(|label| match label.display_info.show_lines {
                                 LabelShowLines::All => true,
                                 LabelShowLines::AtMost(max_lines) => {
                                     label.end_line - label.start_line < max_lines
