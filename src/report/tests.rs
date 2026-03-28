@@ -10,7 +10,7 @@
 use insta::assert_snapshot;
 
 use crate::{
-    Cache, Config, FnCache, IndexType, Label, LabelCollapseLines, Report, ReportKind, ReportStyle,
+    Cache, Config, FnCache, IndexType, Label, LabelShowLines, Report, ReportKind, ReportStyle,
     Source, Span,
 };
 
@@ -508,7 +508,7 @@ fn multiline_label_show_3() {
             .with_label(
                 Label::new(5..20)
                     .with_message("illegal comparison")
-                    .with_collapse_lines_when(LabelCollapseLines::MaxLines(3)),
+                    .with_show_lines(LabelShowLines::AtMost(3)),
             )
             .finish()
             .write_to_string(Source::from(source)),
@@ -535,7 +535,7 @@ fn multiline_label_longer_than_max_span_line_count() {
             .with_label(
                 Label::new(5..source.len())
                     .with_message("illegal comparison")
-                    .with_collapse_lines_when(LabelCollapseLines::MaxLines(3)),
+                    .with_show_lines(LabelShowLines::AtMost(3)),
             )
             .finish()
             .write_to_string(Source::from(source)),

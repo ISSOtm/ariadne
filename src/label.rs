@@ -12,7 +12,7 @@ pub(crate) struct LabelDisplay {
     pub style: Option<String>,
     pub order: i32,
     pub priority: i32,
-    pub collapse_when: LabelCollapseLines,
+    pub show_lines: LabelShowLines,
 }
 
 impl LabelDisplay {
@@ -49,7 +49,7 @@ impl<S: Span> Label<S> {
                 style: None,
                 order: 0,
                 priority: 0,
-                collapse_when: LabelCollapseLines::Always,
+                show_lines: LabelShowLines::AtMost(2),
             },
         }
     }
@@ -101,11 +101,11 @@ impl<S: Span> Label<S> {
         self
     }
 
-    /// Specify when the label should hide multiline spans
+    /// Specify how many lines of a label should be shown
     ///
-    /// If unspecified, defaults to always collapsing multiline labels with `LabelCollapseLines::Always`
-    pub fn with_collapse_lines_when(mut self, collapse_when: LabelCollapseLines) -> Self {
-        self.display_info.collapse_when = collapse_when;
+    /// If unspecified, only the first and last lines of a label are shown
+    pub fn with_show_lines(mut self, show_lines: LabelShowLines) -> Self {
+        self.display_info.show_lines = show_lines;
         self
     }
 }
@@ -121,15 +121,13 @@ pub enum LabelAttach {
     End,
 }
 
-/// Whether a multiline label should hide its contents
+/// Specify how many lines of a label should be shown
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
-pub enum LabelCollapseLines {
-    /// Hides the contents of the label with if it's over the line limit
-    MaxLines(usize),
-    /// Always hides contents of multiline labels (only show first and last lines)
-    Always,
-    /// Always show the entire label contents (always show full span)
-    Never,
+pub enum LabelShowLines {
+    /// Show all of the lines covered by the label.
+    All,
+    /// Show at most `N` lines of the label. Note that the start and end lines are always shown, so this `N` should be >= 2.
+    AtMost(usize),
 }
 
 #[test]

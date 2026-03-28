@@ -4,7 +4,7 @@ use std::io;
 use std::ops::Range;
 
 use crate::source::Location;
-use crate::{Config, IndexType, LabelCollapseLines, LabelDisplay, Source};
+use crate::{Config, IndexType, LabelDisplay, LabelShowLines, Source};
 
 use super::draw::{self, StreamAwareFmt, StreamType, WrappedWriter};
 use super::{
@@ -607,18 +607,16 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         .iter()
                         .any(|label| label.char_span.contains(&line.span().start()));
                     if !is_ellipsis && within_label {
-                        // Check to see if all the multiline labels containing this line should be hidden
-                        let should_collapse = multi_labels
+                        let should_show = multi_labels
                             .iter()
                             .filter(|label| label.char_span.contains(&line.span().start()))
-                            .all(|label| match label.display_info.collapse_when {
-                                LabelCollapseLines::Always => true,
-                                LabelCollapseLines::MaxLines(max_lines) => {
-                                    label.end_line - label.start_line >= max_lines
+                            .all(|label| match label.display_info.show_lines {
+                                LabelShowLines::All => true,
+                                LabelShowLines::AtMost(max_lines) => {
+                                    label.end_line - label.start_line < max_lines
                                 }
-                                LabelCollapseLines::Never => false,
                             });
-                        if should_collapse {
+                        if !should_show {
                             is_ellipsis = true;
                         }
                     } else {
