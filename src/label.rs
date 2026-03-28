@@ -1,16 +1,26 @@
 use std::ops::Range;
 
-use yansi::Color;
+use yansi::{Color, Style};
 
-use crate::Span;
+use crate::{Config, Span};
 
 /// A type that represents the way a label should be displayed.
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub(crate) struct LabelDisplay {
     pub msg: Option<String>,
     pub color: Option<Color>,
+    pub style: Option<String>,
     pub order: i32,
     pub priority: i32,
+}
+
+impl LabelDisplay {
+    pub(crate) fn get_style(&self, config: &Config) -> Option<Style> {
+        self.style
+            .as_ref()
+            .map(|s| config.get_style(s))
+            .or_else(|| self.color.map(Into::into))
+    }
 }
 
 /// A type that represents a labelled section of source code.
@@ -35,6 +45,7 @@ impl<S: Span> Label<S> {
             display_info: LabelDisplay {
                 msg: None,
                 color: None,
+                style: None,
                 order: 0,
                 priority: 0,
             },
@@ -50,6 +61,12 @@ impl<S: Span> Label<S> {
     /// Give this label a highlight colour.
     pub fn with_color(mut self, color: Color) -> Self {
         self.display_info.color = Some(color);
+        self
+    }
+
+    /// Apply the given style to this label's arrow.
+    pub fn with_style(mut self, style: &str) -> Self {
+        self.display_info.style = Some(style.to_string());
         self
     }
 

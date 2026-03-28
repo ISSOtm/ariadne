@@ -1,10 +1,11 @@
+use std::collections::HashMap;
 use unicode_width::UnicodeWidthChar;
-use yansi::Color;
+use yansi::{Color, Style};
 
 use crate::LabelAttach;
 
 /// A type used to configure a report
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
     pub(crate) cross_gap: bool,
     pub(crate) label_attach: LabelAttach,
@@ -20,6 +21,7 @@ pub struct Config {
     pub(crate) ansi_mode: AnsiMode,
     pub(crate) enumerate_notes: bool,
     pub(crate) enumerate_helps: bool,
+    pub(crate) styles: Option<HashMap<String, Style>>,
 }
 
 impl Config {
@@ -128,26 +130,51 @@ impl Config {
         self
     }
 
-    pub(crate) fn error_color(&self) -> Option<Color> {
-        Some(Color::Red).filter(|_| self.color)
+    /// Apply the given style to elements with the given style.
+    #[cfg(feature = "unstable")]
+    #[track_caller]
+    pub fn with_style(mut self, name: &str, style: Style) -> Self {
+        if self
+            .styles
+            .get_or_insert_default()
+            .insert(name.to_string(), style)
+            .is_some()
+        {
+            panic!("Duplicate style: `{}`", name);
+        }
+        self
     }
-    pub(crate) fn warning_color(&self) -> Option<Color> {
-        Some(Color::Yellow).filter(|_| self.color)
+
+    pub(crate) fn error_style(&self) -> Option<Style> {
+        Some(Color::Red).filter(|_| self.color).map(Into::into)
     }
-    pub(crate) fn advice_color(&self) -> Option<Color> {
-        Some(Color::Fixed(147)).filter(|_| self.color)
+    pub(crate) fn warning_style(&self) -> Option<Style> {
+        Some(Color::Yellow).filter(|_| self.color).map(Into::into)
     }
-    pub(crate) fn margin_color(&self) -> Option<Color> {
-        Some(Color::Fixed(246)).filter(|_| self.color)
+    pub(crate) fn advice_style(&self) -> Option<Style> {
+        Some(Color::Fixed(147))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn skipped_margin_color(&self) -> Option<Color> {
-        Some(Color::Fixed(240)).filter(|_| self.color)
+    pub(crate) fn margin_style(&self) -> Option<Style> {
+        Some(Color::Fixed(246))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn unimportant_color(&self) -> Option<Color> {
-        Some(Color::Fixed(249)).filter(|_| self.color)
+    pub(crate) fn skipped_margin_style(&self) -> Option<Style> {
+        Some(Color::Fixed(240))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
-    pub(crate) fn note_color(&self) -> Option<Color> {
-        Some(Color::Fixed(115)).filter(|_| self.color)
+    pub(crate) fn unimportant_style(&self) -> Option<Style> {
+        Some(Color::Fixed(249))
+            .filter(|_| self.color)
+            .map(Into::into)
+    }
+    pub(crate) fn note_style(&self) -> Option<Style> {
+        Some(Color::Fixed(115))
+            .filter(|_| self.color)
+            .map(Into::into)
     }
     pub(crate) fn filter_color(&self, color: Option<Color>) -> Option<Color> {
         color.filter(|_| self.color)
@@ -164,6 +191,14 @@ impl Config {
             c if c.is_whitespace() => (' ', 1),
             _ => (c, c.width().unwrap_or(1)),
         }
+    }
+
+    pub(crate) fn get_style(&self, name: &str) -> Style {
+        self.styles
+            .as_ref()
+            .and_then(|s| s.get(name))
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Create a new, default config.
@@ -183,6 +218,7 @@ impl Config {
             ansi_mode: AnsiMode::On,
             enumerate_notes: true,
             enumerate_helps: true,
+            styles: None,
         }
     }
 }

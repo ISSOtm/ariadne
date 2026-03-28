@@ -1,6 +1,6 @@
 use std::fmt::{self, Debug, Display};
 
-use yansi::Color;
+use yansi::{Color, Style};
 
 use crate::Config;
 
@@ -29,6 +29,11 @@ pub trait ReportStyle: Display + Debug {
     /// return the color (if any) to use for the Report
     fn get_color(&self, _config: &Config) -> Option<Color> {
         None
+    }
+
+    /// return the style (if any) to use for the Report
+    fn get_style(&self, config: &Config) -> Option<Style> {
+        self.get_color(config).map(Into::into)
     }
 }
 

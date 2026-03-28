@@ -162,6 +162,15 @@ pub trait StreamAwareFmt: Sized {
             Background(self, None)
         }
     }
+
+    /// Give this value the specified background colour, when color is enabled for the specified stream.
+    fn style<S: Into<Option<Style>>>(self, style: S, stream: StreamType) -> Styled<Self> {
+        if Self::color_enabled_for(stream) {
+            Styled(self, style.into())
+        } else {
+            Styled(self, None)
+        }
+    }
 }
 
 impl<T: fmt::Display> StreamAwareFmt for T {}
@@ -239,6 +248,18 @@ impl<T: fmt::Display> fmt::Display for Background<T> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         if let Some(col) = self.1 {
             write!(f, "{}", Paint::new(&self.0).bg(col))
+        } else {
+            write!(f, "{}", self.0)
+        }
+    }
+}
+
+#[derive(Copy, Clone, Debug)]
+pub struct Styled<T>(T, Option<Style>);
+impl<T: fmt::Display> fmt::Display for Styled<T> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        if let Some(style) = self.1 {
+            write!(f, "{}", Paint::new(&self.0).paint(style))
         } else {
             write!(f, "{}", self.0)
         }

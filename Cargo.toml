@@ -16,6 +16,7 @@ exclude = [
 
 [features]
 auto-color = ["concolor", "concolor/auto"]
+unstable = []
 
 [dependencies]
 yansi = "1.0"
@@ -25,3 +26,7 @@ strip-ansi-escapes = "0.2.1"
 
 [dev-dependencies]
 insta = "1.31.0"
+
+[[example]]
+name = "style"
+required-features = ["unstable"]
