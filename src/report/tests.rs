@@ -500,15 +500,15 @@ fn multiple_multilines_same_span() {
 }
 
 #[test]
-fn multiline_label_show_3() {
-    let source = "pear\napple\n==\norange\nbanana";
+fn multiline_label_show_6() {
+    let source = "pear\napple\na\nb\nc\nd\norange\nbanana";
     let msg = remove_trailing(
         Report::build(ReportKind::Error, 0..0)
             .with_config(no_color())
             .with_label(
-                Label::new(5..20)
+                Label::new(5..25)
                     .with_message("illegal comparison")
-                    .with_show_lines(LabelShowLines::AtMost(3)),
+                    .with_show_lines(LabelShowLines::AtMost(6)),
             )
             .finish()
             .write_to_string(Source::from(source)),
@@ -518,8 +518,11 @@ fn multiline_label_show_3() {
        ╭─┤ <unknown>:1:1 │
        │
      2 │ ╭─▶ apple
-     3 │ │   ==
-     4 │ ├─▶ orange
+     3 │ │   a
+     4 │ │   b
+     5 │ │   c
+     6 │ │   d
+     7 │ ├─▶ orange
        │ │
        │ ╰──────────── illegal comparison
     ───╯
@@ -528,14 +531,14 @@ fn multiline_label_show_3() {
 
 #[test]
 fn multiline_label_longer_than_max_span_line_count() {
-    let source = "pear\napple\n==\norange\nbanana";
+    let source = "pear\napple\na\nb\nc\nd\norange\nbanana";
     let msg = remove_trailing(
         Report::build(ReportKind::Error, 0..0)
             .with_config(no_color())
             .with_label(
                 Label::new(5..source.len())
                     .with_message("illegal comparison")
-                    .with_show_lines(LabelShowLines::AtMost(3)),
+                    .with_show_lines(LabelShowLines::AtMost(6)),
             )
             .finish()
             .write_to_string(Source::from(source)),
@@ -546,7 +549,7 @@ fn multiline_label_longer_than_max_span_line_count() {
        │
      2 │ ╭─▶ apple
        ┆ ┆
-     5 │ ├─▶ banana
+     8 │ ├─▶ banana
        │ │
        │ ╰─────────── illegal comparison
     ───╯
