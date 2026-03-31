@@ -12,6 +12,7 @@ pub(crate) struct LabelDisplay {
     pub style: Option<String>,
     pub order: i32,
     pub priority: i32,
+    pub show_lines: LabelShowLines,
 }
 
 impl LabelDisplay {
@@ -48,6 +49,7 @@ impl<S: Span> Label<S> {
                 style: None,
                 order: 0,
                 priority: 0,
+                show_lines: LabelShowLines::AtMost(2),
             },
         }
     }
@@ -98,6 +100,14 @@ impl<S: Span> Label<S> {
         self.display_info.priority = priority;
         self
     }
+
+    /// Specify how many lines of a label should be shown
+    ///
+    /// If unspecified, only the first and last lines of a label are shown
+    pub fn with_show_lines(mut self, show_lines: LabelShowLines) -> Self {
+        self.display_info.show_lines = show_lines;
+        self
+    }
 }
 
 /// The attachment point of inline label arrows
@@ -110,6 +120,16 @@ pub enum LabelAttach {
     /// Arrows should attach to the end of the label span.
     End,
 }
+
+/// Specify how many lines of a label should be shown
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
+pub enum LabelShowLines {
+    /// Show all of the lines covered by the label.
+    All,
+    /// Show at most `N` lines of the label. Note that the start and end lines are always shown, so this `N` should be >= 2.
+    AtMost(usize),
+}
+
 #[test]
 #[should_panic]
 #[allow(clippy::reversed_empty_ranges)]

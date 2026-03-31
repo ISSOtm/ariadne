@@ -4,7 +4,7 @@ use std::io;
 use std::ops::Range;
 
 use crate::source::Location;
-use crate::{Config, IndexType, LabelDisplay, Source};
+use crate::{Config, IndexType, LabelDisplay, LabelShowLines, Source};
 
 use super::draw::{self, StreamAwareFmt, StreamType, WrappedWriter};
 use super::{
@@ -607,7 +607,19 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
                         .iter()
                         .any(|label| label.char_span.contains(&line.span().start()));
                     if !is_ellipsis && within_label {
-                        is_ellipsis = true;
+                        let should_show = multi_labels
+                            .iter()
+                            .filter(|label| label.char_span.contains(&line.span().start()))
+                            // Only one label on the line needs to require this line to be shown
+                            .any(|label| match label.display_info.show_lines {
+                                LabelShowLines::All => true,
+                                LabelShowLines::AtMost(max_lines) => {
+                                    label.end_line - label.start_line < max_lines
+                                }
+                            });
+                        if !should_show {
+                            is_ellipsis = true;
+                        }
                     } else {
                         if !self.config.compact && !is_ellipsis {
                             write_margin(&mut w, idx, false, is_ellipsis)?;

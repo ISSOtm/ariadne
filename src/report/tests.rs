@@ -10,7 +10,8 @@
 use insta::assert_snapshot;
 
 use crate::{
-    Cache, Config, FnCache, IndexType, Label, Report, ReportKind, ReportStyle, Source, Span,
+    Cache, Config, FnCache, IndexType, Label, LabelShowLines, Report, ReportKind, ReportStyle,
+    Source, Span,
 };
 
 impl<S: Span, K: ReportStyle> Report<S, K> {
@@ -494,6 +495,63 @@ fn multiple_multilines_same_span() {
        │   ╰─│────────┴── do not do this
        │     │        │  
        │     ╰────────┴── please reconsider
+    ───╯
+    ");
+}
+
+#[test]
+fn multiline_label_show_6() {
+    let source = "pear\napple\na\nb\nc\nd\norange\nbanana";
+    let msg = remove_trailing(
+        Report::build(ReportKind::Error, 0..0)
+            .with_config(no_color())
+            .with_label(
+                Label::new(5..25)
+                    .with_message("illegal comparison")
+                    .with_show_lines(LabelShowLines::AtMost(6)),
+            )
+            .finish()
+            .write_to_string(Source::from(source)),
+    );
+    assert_snapshot!(msg, @r"
+    Error:
+       ╭─┤ <unknown>:1:1 │
+       │
+     2 │ ╭─▶ apple
+     3 │ │   a
+     4 │ │   b
+     5 │ │   c
+     6 │ │   d
+     7 │ ├─▶ orange
+       │ │
+       │ ╰──────────── illegal comparison
+    ───╯
+    ");
+}
+
+#[test]
+fn multiline_label_longer_than_max_span_line_count() {
+    let source = "pear\napple\na\nb\nc\nd\norange\nbanana";
+    let msg = remove_trailing(
+        Report::build(ReportKind::Error, 0..0)
+            .with_config(no_color())
+            .with_label(
+                Label::new(5..source.len())
+                    .with_message("illegal comparison")
+                    .with_show_lines(LabelShowLines::AtMost(6)),
+            )
+            .finish()
+            .write_to_string(Source::from(source)),
+    );
+    assert_snapshot!(msg, @r"
+    Error:
+       ╭─┤ <unknown>:1:1 │
+       │
+     2 │ ╭─▶ apple
+       ┆ ┆
+     8 │ ├─▶ banana
+       │ │
+       │ ╰─────────── illegal comparison
     ───╯
     ");
 }
