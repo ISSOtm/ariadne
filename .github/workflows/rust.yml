@@ -14,14 +14,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: https://github.com/actions/checkout@v5
+      - uses: actions/checkout@v5
       - name: Install toolchain
         uses: https://github.com/dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ env.MSRV }}
           components: rustfmt, clippy
       - name: Check
-        run: cargo check --all-features --all-targets
+        run: cargo check --benches --examples --tests --all-features
       - name: Formatting
         run: cargo fmt --all --check
       - name: Clippy
@@ -30,7 +30,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: https://github.com/actions/checkout@v5
+      - uses: actions/checkout@v5
       - name: Install toolchain
         uses: https://github.com/dtolnay/rust-toolchain@stable
         with:
@@ -41,7 +41,7 @@ jobs:
   semver:
     runs-on: ubuntu-latest
     steps:
-      - uses: https://github.com/actions/checkout@v5
+      - uses: actions/checkout@v5
       - name: Install toolchain
         uses: https://github.com/dtolnay/rust-toolchain@stable
         with:
