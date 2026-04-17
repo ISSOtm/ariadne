@@ -62,16 +62,22 @@ impl<S: Span, K: ReportStyle> ReportBuilder<S, K> {
         self.help.push(note.to_string());
     }
 
-    /// Set the help messages of this report.
-    pub fn with_helps<N: IntoIterator<Item = impl ToString>>(&mut self, helps: N) {
+    /// Add multiple help messages to this report.
+    pub fn add_helps<N: IntoIterator<Item = impl ToString>>(&mut self, helps: N) {
         for help in helps {
             self.add_help(help)
         }
     }
 
-    /// Set the help message of this report.
+    /// Add a help message to this report.
     pub fn with_help<N: ToString>(mut self, note: N) -> Self {
         self.add_help(note);
+        self
+    }
+
+    /// Add multiple help messages to this report.
+    pub fn with_helps<N: IntoIterator<Item = impl ToString>>(mut self, helps: N) -> Self {
+        self.add_helps(helps);
         self
     }
 
