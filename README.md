@@ -16,7 +16,7 @@ A fancy compiler diagnostics crate.
 <details>
 <summary>Source code</summary>
 
-```rust
+```rust,ignore
 use ariadne::{Color, ColorGenerator, Fmt, Label, Report, ReportKind, Source};
 
 // Generate & choose some colours for each of our elements
