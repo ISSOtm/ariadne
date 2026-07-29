@@ -22,6 +22,7 @@ pub struct Config {
     pub(crate) enumerate_notes: bool,
     pub(crate) enumerate_helps: bool,
     pub(crate) styles: Option<HashMap<String, Style>>,
+    pub(crate) report_style: ReportStyling,
 }
 
 impl Config {
@@ -130,6 +131,12 @@ impl Config {
         self
     }
 
+    /// Set Custom label style.
+    pub fn with_report_style(mut self, label_style: ReportStyling) -> Self {
+        self.report_style = label_style;
+        self
+    }
+
     /// Apply the given style to elements with the given style.
     ///
     /// # Panics
@@ -150,35 +157,25 @@ impl Config {
     }
 
     pub(crate) fn error_style(&self) -> Option<Style> {
-        Some(Color::Red).filter(|_| self.color).map(Into::into)
+        Some(self.report_style.error_style).filter(|_| self.color)
     }
     pub(crate) fn warning_style(&self) -> Option<Style> {
-        Some(Color::Yellow).filter(|_| self.color).map(Into::into)
+        Some(self.report_style.warning_style).filter(|_| self.color)
     }
     pub(crate) fn advice_style(&self) -> Option<Style> {
-        Some(Color::Fixed(147))
-            .filter(|_| self.color)
-            .map(Into::into)
+        Some(self.report_style.advice_style).filter(|_| self.color)
     }
     pub(crate) fn margin_style(&self) -> Option<Style> {
-        Some(Color::Fixed(246))
-            .filter(|_| self.color)
-            .map(Into::into)
+        Some(self.report_style.margin_style).filter(|_| self.color)
     }
     pub(crate) fn skipped_margin_style(&self) -> Option<Style> {
-        Some(Color::Fixed(240))
-            .filter(|_| self.color)
-            .map(Into::into)
+        Some(self.report_style.skipped_margin_style).filter(|_| self.color)
     }
     pub(crate) fn unimportant_style(&self) -> Option<Style> {
-        Some(Color::Fixed(249))
-            .filter(|_| self.color)
-            .map(Into::into)
+        Some(self.report_style.unimportand_style).filter(|_| self.color)
     }
     pub(crate) fn note_style(&self) -> Option<Style> {
-        Some(Color::Fixed(115))
-            .filter(|_| self.color)
-            .map(Into::into)
+        Some(self.report_style.note_style).filter(|_| self.color)
     }
     pub(crate) fn filter_color(&self, color: Option<Color>) -> Option<Color> {
         color.filter(|_| self.color)
@@ -223,6 +220,7 @@ impl Config {
             enumerate_notes: true,
             enumerate_helps: true,
             styles: None,
+            report_style: REPORT_STYLE_DEFAULT,
         }
     }
 }
@@ -247,4 +245,41 @@ pub enum AnsiMode {
     Off,
     /// ANSI styling is disabled, diagnostics will have ANSI styling escape codes included.
     On,
+}
+
+/// A type used configure the colors of the report.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportStyling {
+    /// Style used when displaying a error.
+    pub error_style: Style,
+    /// Style used when displaying a warning.
+    pub warning_style: Style,
+    /// Style used when displaying advice.
+    pub advice_style: Style,
+    /// Style used on the margin.
+    pub margin_style: Style,
+    /// Style used on skipped margin.
+    pub skipped_margin_style: Style,
+    /// Style used on non labled text.
+    pub unimportand_style: Style,
+    /// Style used when displaying a note.
+    pub note_style: Style,
+}
+
+const REPORT_STYLE_DEFAULT: ReportStyling = {
+    ReportStyling {
+        error_style: Color::Red.foreground(),
+        warning_style: Color::Yellow.foreground(),
+        advice_style: Color::Fixed(147).foreground(),
+        margin_style: Color::Fixed(246).foreground(),
+        skipped_margin_style: Color::Fixed(240).foreground(),
+        unimportand_style: Color::Fixed(249).foreground(),
+        note_style: Color::Fixed(115).foreground(),
+    }
+};
+
+impl Default for ReportStyling {
+    fn default() -> Self {
+        REPORT_STYLE_DEFAULT
+    }
 }
