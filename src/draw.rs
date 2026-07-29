@@ -3,6 +3,7 @@ use yansi::Paint;
 
 #[allow(dead_code)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 /// A Type that holds all characters used for drawing lines and boxes
 pub struct Characters {
     /// Used to draw horizontal line segments

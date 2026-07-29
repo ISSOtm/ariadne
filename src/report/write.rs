@@ -198,11 +198,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
         s: StreamType,
     ) -> io::Result<()> {
         let mut w = WrappedWriter::new(w, &self.config);
-        let draw = match self.config.char_set {
-            CharSet::Unicode => draw::Characters::unicode(),
-            CharSet::Ascii => draw::Characters::ascii(),
-            CharSet::Custom(chars) => chars
-        };
+        let draw = self.config.char_set;
 
         // --- Header ---
 
