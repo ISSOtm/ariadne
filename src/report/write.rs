@@ -201,6 +201,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
         let draw = match self.config.char_set {
             CharSet::Unicode => draw::Characters::unicode(),
             CharSet::Ascii => draw::Characters::ascii(),
+            CharSet::Custom(chars) => chars
         };
 
         // --- Header ---

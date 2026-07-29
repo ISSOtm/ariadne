@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use unicode_width::UnicodeWidthChar;
 use yansi::{Color, Style};
 
-use crate::LabelAttach;
+use crate::{LabelAttach, draw::Characters};
 
 /// A type used to configure a report
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -239,6 +239,8 @@ pub enum CharSet {
     Unicode,
     /// ASCII-only characters.
     Ascii,
+    /// Custom characters.
+    Custom(Characters)
 }
 /// Possible character sets to use when rendering diagnostics.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

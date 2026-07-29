@@ -10,6 +10,7 @@ mod label;
 mod report;
 mod source;
 mod span;
+pub use crate::draw::Characters;
 pub use crate::label::*;
 pub use crate::report::builder::*;
 pub use crate::report::style::*;
