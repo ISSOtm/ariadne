@@ -6,10 +6,8 @@ use std::ops::Range;
 use crate::source::Location;
 use crate::{Config, IndexType, LabelDisplay, LabelShowLines, Source};
 
-use super::draw::{self, StreamAwareFmt, StreamType, WrappedWriter};
-use super::{
-    text::Text, Cache, CharSet, LabelAttach, Report, ReportStyle, Rept, Show, Span, Write,
-};
+use super::draw::{StreamAwareFmt, StreamType, WrappedWriter};
+use super::{text::Text, Cache, LabelAttach, Report, ReportStyle, Rept, Show, Span, Write};
 
 // A WARNING, FOR ALL YE WHO VENTURE IN HERE
 //
@@ -198,10 +196,7 @@ impl<S: Span, K: ReportStyle> Report<S, K> {
         s: StreamType,
     ) -> io::Result<()> {
         let mut w = WrappedWriter::new(w, &self.config);
-        let draw = match self.config.char_set {
-            CharSet::Unicode => draw::Characters::unicode(),
-            CharSet::Ascii => draw::Characters::ascii(),
-        };
+        let draw = self.config.char_set;
 
         // --- Header ---
 

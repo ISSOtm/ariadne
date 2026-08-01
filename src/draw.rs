@@ -2,51 +2,87 @@ use super::*;
 use yansi::Paint;
 
 #[allow(dead_code)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+/// A Type that holds all characters used for drawing lines and boxes
 pub struct Characters {
+    /// Used to draw horizontal line segments
+    /// Unicode: ─ Ascii: -
     pub hbar: char,
+    /// Used to draw vertical line segments
+    /// Unicode: │ Ascii: |
     pub vbar: char,
+    /// Used to draw crossing line segments
+    /// Unicode: ┼ Ascii: +
     pub xbar: char,
+    /// Used to draw vertical line segments with a gap
+    /// Unicode: ┆ Ascii: :
     pub vbar_gap: char,
-    pub line_margin: char,
 
+    /// Used to point to a label from below
+    /// Unicode: ▲ Ascii: ^
     pub uarrow: char,
+    /// Used to point to a label from the right
+    /// Unicode: ▶ Ascii: >
     pub rarrow: char,
 
+    /// Used to draw the top-left corner of a line segment.
+    /// Unicode: ╭ Ascii: ,
     pub ltop: char,
-    pub mtop: char,
-    pub rtop: char,
+    /// Used to draw the bottom-left corner of a line segment.
+    /// Unicode: ╰ Ascii: `
     pub lbot: char,
+    /// Used to draw the bottom-right corner of a line segment.
+    /// Unicode: ╯ Ascii: '
     pub rbot: char,
+    /// Used to draw a bottom T-junction in a line segment.
+    /// Unicode: ┴ Ascii: -
     pub mbot: char,
 
+    /// Used to draw the left edge of a location label.
+    /// Unicode: ┤ Ascii: [
     pub lbox: char,
+    /// Used to draw the right edge of a location label.
+    /// Unicode: │ Ascii: ]
     pub rbox: char,
 
+    /// Used to draw a left T-junction in a line segment.
+    /// Unicode: ├ Ascii: |
     pub lcross: char,
+    /// Used to draw a right T-junction in a line segment.
+    /// Unicode: ┤ Ascii: |
     pub rcross: char,
 
+    /// Used to draw the left end of a label underline.
+    /// Unicode: ┌ Ascii: -
     pub lunderbar: char,
+    /// Used to draw the right end of a label underline.
+    /// Unicode: ┐ Ascii: -
     pub runderbar: char,
+    /// Used to draw the middle of a label underline.
+    /// Unicode: ┬ Ascii: -
     pub munderbar: char,
+    /// Used to draw a horizontal label underline.
+    /// Unicode: ─ Ascii: -
     pub underline: char,
+    /// Used to point to a single-character label from below.
+    /// Unicode: ▲ Ascii: ^
     pub underbar_single: char,
 }
 
 impl Characters {
+    /// Unicode version of Characters
     pub const fn unicode() -> Self {
         Self {
             hbar: '─',
             vbar: '│',
             xbar: '┼',
             vbar_gap: '┆',
-            line_margin: '┤',
             uarrow: '▲',
             // TODO: Revert when more commonly supported
             // uarrow: '🭯',
             rarrow: '▶',
             ltop: '╭',
-            mtop: '┬',
-            rtop: '╮',
             lbot: '╰',
             mbot: '┴',
             rbot: '╯',
@@ -64,18 +100,16 @@ impl Characters {
         }
     }
 
+    /// Ascii version of Characters
     pub const fn ascii() -> Self {
         Self {
             hbar: '-',
             vbar: '|',
             xbar: '+',
             vbar_gap: ':',
-            line_margin: '|',
             uarrow: '^',
             rarrow: '>',
             ltop: ',',
-            mtop: 'v',
-            rtop: '.',
             lbot: '`',
             mbot: '-',
             rbot: '\'',
@@ -105,6 +139,11 @@ impl Characters {
         } else {
             self.vbar
         }
+    }
+}
+impl Default for Characters {
+    fn default() -> Self {
+        Self::unicode()
     }
 }
 

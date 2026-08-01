@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use unicode_width::UnicodeWidthChar;
 use yansi::{Color, Style};
 
-use crate::LabelAttach;
+use crate::{draw::Characters, LabelAttach};
 
 /// A type used to configure a report
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -14,7 +14,7 @@ pub struct Config {
     pub(crate) multiline_arrows: bool,
     pub(crate) color: bool,
     pub(crate) tab_width: usize,
-    pub(crate) char_set: CharSet,
+    pub(crate) char_set: Characters,
     pub(crate) index_type: IndexType,
     pub(crate) minimise_crossings: bool,
     pub(crate) context_lines: usize,
@@ -79,7 +79,7 @@ impl Config {
     /// What character set should be used to display dynamic elements such as boxes and arrows?
     ///
     /// If unspecified, this defaults to [`CharSet::Unicode`].
-    pub const fn with_char_set(mut self, char_set: CharSet) -> Self {
+    pub const fn with_char_set(mut self, char_set: Characters) -> Self {
         self.char_set = char_set;
         self
     }
@@ -215,7 +215,7 @@ impl Config {
             multiline_arrows: true,
             color: true,
             tab_width: 4,
-            char_set: CharSet::Unicode,
+            char_set: Characters::unicode(),
             index_type: IndexType::Char,
             minimise_crossings: false,
             context_lines: 0,
@@ -230,15 +230,6 @@ impl Default for Config {
     fn default() -> Self {
         Self::new()
     }
-}
-/// Possible character sets to use when rendering diagnostics.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Default)]
-pub enum CharSet {
-    /// Unicode characters (an attempt is made to use only commonly-supported characters).
-    #[default]
-    Unicode,
-    /// ASCII-only characters.
-    Ascii,
 }
 /// Possible character sets to use when rendering diagnostics.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
