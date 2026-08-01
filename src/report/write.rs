@@ -6,7 +6,7 @@ use std::ops::Range;
 use crate::source::Location;
 use crate::{Config, IndexType, LabelDisplay, LabelShowLines, Source};
 
-use super::draw::{self, StreamAwareFmt, StreamType, WrappedWriter};
+use super::draw::{StreamAwareFmt, StreamType, WrappedWriter};
 use super::{text::Text, Cache, LabelAttach, Report, ReportStyle, Rept, Show, Span, Write};
 
 // A WARNING, FOR ALL YE WHO VENTURE IN HERE
