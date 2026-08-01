@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use unicode_width::UnicodeWidthChar;
 use yansi::{Color, Style};
 
-use crate::{LabelAttach, draw::Characters};
+use crate::{draw::Characters, LabelAttach};
 
 /// A type used to configure a report
 #[derive(Clone, Debug, PartialEq, Eq)]
