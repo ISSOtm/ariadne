@@ -48,7 +48,7 @@ See [`examples/`](https://codeberg.org/zesterer/ariadne/src/branch/main/examples
 
 ## About
 
-`ariadne` is a sister project of [`chumsky`](https://github.com/zesterer/chumsky/). Neither are dependent on
+`ariadne` is a sister project of [`chumsky`](https://codeberg.org/zesterer/chumsky). Neither are dependent on
 one-another, but I'm working on both simultaneously and like to think that their features complement each other. If
 you're thinking of using `ariadne` to process your compiler's output, why not try using `chumsky` to process its input?
 
