@@ -51,20 +51,6 @@ impl Span for Range<usize> {
     }
 }
 
-impl<Id: fmt::Debug + Hash + PartialEq + Eq + ToOwned> Span for (Id, Range<usize>) {
-    type SourceId = Id;
-
-    fn source(&self) -> &Self::SourceId {
-        &self.0
-    }
-    fn start(&self) -> usize {
-        self.1.start
-    }
-    fn end(&self) -> usize {
-        self.1.end
-    }
-}
-
 impl Span for RangeInclusive<usize> {
     type SourceId = ();
 
@@ -79,16 +65,28 @@ impl Span for RangeInclusive<usize> {
     }
 }
 
-impl<Id: fmt::Debug + Hash + PartialEq + Eq + ToOwned> Span for (Id, RangeInclusive<usize>) {
+impl<Id, S> Span for (Id, S)
+where
+    Id: fmt::Debug + Hash + PartialEq + Eq + ToOwned,
+    S: Span<SourceId = ()>,
+{
     type SourceId = Id;
-
     fn source(&self) -> &Self::SourceId {
         &self.0
     }
     fn start(&self) -> usize {
-        *self.1.start()
+        self.1.start()
     }
     fn end(&self) -> usize {
-        *self.1.end() + 1
+        self.1.end()
+    }
+    fn contains(&self, offset: usize) -> bool {
+        self.1.contains(offset)
+    }
+    fn len(&self) -> usize {
+        self.1.len()
+    }
+    fn is_empty(&self) -> bool {
+        self.1.is_empty()
     }
 }
