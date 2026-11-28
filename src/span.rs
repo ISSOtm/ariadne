@@ -72,7 +72,7 @@ where
 {
     type SourceId = Id;
     fn source(&self) -> &Self::SourceId {
-        return &self.0;
+        &self.0
     }
     fn start(&self) -> usize {
         self.1.start()
